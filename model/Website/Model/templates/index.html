@@ -67,6 +67,7 @@
                 </div>
 
                 <form action="/" method="POST" id="predict-form">
+                    <input type="hidden" name="csrf_token" value="{{ csrf_token() }}">
                     <div class="field-grid">
                         <div class="field-item">
                             <div class="label-row">
@@ -250,7 +251,7 @@
                     <div class="price-display">
                         {% if pred_value %}
                         <p class="price-hero">≈ ${{ "{:,.0f}".format(pred_value) }} <span class="price-unit">USD</span></p>
-                        <p class="price-exact">${{ "{:,.2f}".format(pred_value) }} USD · EUR rate 1.17</p>
+                        <p class="price-exact">${{ "{:,.2f}".format(pred_value) }} USD · EUR rate {{ eur_to_usd }}</p>
                         {% else %}
                         <p class="price-hero is-empty">≈ $0 <span class="price-unit">USD</span></p>
                         <p class="price-exact">$0.00 USD</p>

@@ -1,5 +1,11 @@
 # Laptop Price Predictor
 
+![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
+![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
+![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)
+![Machine Learning](https://img.shields.io/badge/Machine%20Learning-2563EB?style=for-the-badge)
+![Jupyter](https://img.shields.io/badge/Jupyter-F37626?style=for-the-badge&logo=jupyter&logoColor=white)
+
 A machine learning web application that estimates a laptop's price from its hardware and software configuration.
 
 The project includes a Jupyter notebook for exploring and training the model and a Flask application for making predictions through a browser. The current saved model is a `RandomForestRegressor` trained on the laptop price dataset and reports approximately 76.4% accuracy in the notebook.

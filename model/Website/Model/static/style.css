@@ -1442,3 +1442,50 @@ select.control {
         padding: 12px 14px;
     }
 }
+
+/* Responsive layout refinements: keep header and cards within the viewport. */
+.header-inner, .header-actions, .brand-copy, .content-grid > *,
+.right-column, .field-item, .card-header > div, .summary-cell {
+    min-width: 0;
+}
+.header-inner { gap: 12px; }
+.brand-title { white-space: normal; }
+.brand-subtitle { overflow-wrap: anywhere; }
+.header-actions { flex-shrink: 0; }
+.model-pill { max-width: 100%; }
+.model-pill span:last-child { white-space: normal; overflow-wrap: anywhere; }
+.theme-toggle { min-width: 38px; min-height: 38px; }
+.page-shell { min-width: 0; }
+.content-grid { grid-template-columns: minmax(0, 1.42fr) minmax(0, 0.92fr); }
+.card { min-width: 0; }
+.field-grid { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+.control { min-width: 0; max-width: 100%; }
+.label-row { min-width: 0; flex-wrap: wrap; }
+.summary-value, .summary-hint, .compare-head { overflow-wrap: anywhere; }
+.compare-head { flex-wrap: wrap; }
+.ranges-table { table-layout: fixed; }
+.range-val { white-space: normal; overflow-wrap: anywhere; }
+.ranges-table td:first-child { padding-right: 8px; }
+.price-hero, .price-exact { overflow-wrap: anywhere; }
+@media (max-width: 1024px) {
+    .content-grid { grid-template-columns: minmax(0, 1fr); }
+}
+@media (max-width: 640px) {
+    .header-inner { display: flex; flex-direction: column; align-items: stretch; gap: 10px; padding: 10px 14px; }
+    .header-actions { width: 100%; justify-content: space-between; gap: 8px; }
+    .model-pill { min-width: 0; flex: 0 1 auto; padding: 6px 10px; }
+    .page-shell { padding: 14px 12px 22px; }
+    .field-grid { grid-template-columns: minmax(0, 1fr); }
+    .card { padding: 14px; }
+    .summary-strip { grid-template-columns: repeat(2, minmax(0, 1fr)); }
+    .card-header { align-items: flex-start; }
+    .ranges-header { align-items: flex-start; }
+}
+@media (max-width: 360px) {
+    .summary-strip { grid-template-columns: minmax(0, 1fr); }
+    .unit-inline { display: block; margin-left: 0; }
+    .scale-labels { font-size: 0.62rem; }
+}
+@media (prefers-reduced-motion: reduce) {
+    *, *::before, *::after { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
+}

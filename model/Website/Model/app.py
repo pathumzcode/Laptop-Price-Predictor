@@ -1,15 +1,21 @@
 from flask import Flask, render_template, request
 import hashlib
+import math
 import os
 import pickle
+from functools import lru_cache
 from pathlib import Path
 import pandas as pd
 
 app = Flask(__name__)
 EUR_TO_USD = 1.17
+MODEL_PATH = Path(__file__).with_name('predictor_normalized.pickle')
+DATASET_PATH = Path(__file__).resolve().parents[2] / 'data set' / 'laptop_price.csv'
+FORM_COMPANIES = {'Acer', 'Apple', 'Asus', 'Dell', 'HP', 'Lenovo', 'MSI', 'Toshiba'}
+RAM_VALUES = {2, 4, 6, 8, 12, 16, 24, 32, 64}
+MIN_WEIGHT_KG = 0.69
+MAX_WEIGHT_KG = 4.7
 ALLOWED_VALUES = {
-    'ram': {'2', '4', '6', '8', '12', '16', '24', '32', '64'},
-    'weight': {'0.92', '1.5', '2.0', '2.5', '3.0', '4.0'},
     'company': {'acer', 'apple', 'asus', 'dell', 'hp', 'lenovo', 'msi', 'other', 'toshiba'},
     'typename': {'2in1convertible', 'gaming', 'netbook', 'notebook', 'ultrabook', 'workstation'},
     'opsys': {'linux', 'mac', 'other', 'windows'},
@@ -17,18 +23,9 @@ ALLOWED_VALUES = {
     'gpuname': {'amd', 'intel', 'nvidia'},
 }
 
-def prediction(lst, ram, weight, company, typename, opsys, cpu, gpu, touchscreen, ips):
-    filename = Path(__file__).with_name('predictor_normalized.pickle')
-    expected_hash = os.environ.get('MODEL_SHA256')
-    if expected_hash:
-        actual_hash = hashlib.sha256(filename.read_bytes()).hexdigest()
-        if actual_hash.lower() != expected_hash.lower():
-            raise RuntimeError('The model integrity check failed.')
 
-    with open(filename, 'rb') as file:
-        model = pickle.load(file)
-
-    form_values = {
+def form_features(ram, weight, company, typename, opsys, cpu, gpu, touchscreen, ips):
+    return {
         'Ram_GB': float(ram),
         'Weight_KG': float(weight),
         'Company': {
@@ -50,13 +47,81 @@ def prediction(lst, ram, weight, company, typename, opsys, cpu, gpu, touchscreen
         'Touchscreen': 'Yes' if touchscreen else 'No',
         'IPS': 'Yes' if ips else 'No',
     }
+
+
+@lru_cache(maxsize=1)
+def load_price_dataset():
+    data = pd.read_csv(DATASET_PATH, encoding='latin-1')
+    features = pd.DataFrame(index=data.index)
+    features['Ram_GB'] = data['Ram'].str.replace('GB', '', regex=False).astype(float)
+    features['Weight_KG'] = data['Weight'].str.replace('kg', '', regex=False).astype(float)
+    features['Company'] = data['Company'].where(data['Company'].isin(FORM_COMPANIES), 'Other')
+    features['TypeName'] = data['TypeName']
+    features['OpSys'] = 'Other'
+    features.loc[data['OpSys'].str.startswith('Windows'), 'OpSys'] = 'Windows'
+    features.loc[data['OpSys'].isin(['macOS', 'Mac OS X']), 'OpSys'] = 'Mac'
+    features.loc[data['OpSys'].eq('Linux'), 'OpSys'] = 'Linux'
+    features['CPU'] = 'Other'
+    features.loc[data['Cpu'].str.contains('Intel Core i3', regex=False), 'CPU'] = 'Intel Core i3'
+    features.loc[data['Cpu'].str.contains('Intel Core i5', regex=False), 'CPU'] = 'Intel Core i5'
+    features.loc[data['Cpu'].str.contains('Intel Core i7', regex=False), 'CPU'] = 'Intel Core i7'
+    features.loc[data['Cpu'].str.startswith('AMD'), 'CPU'] = 'AMD'
+    features['GPU'] = 'Intel'
+    features.loc[data['Gpu'].str.startswith('Nvidia'), 'GPU'] = 'Nvidia'
+    features.loc[data['Gpu'].str.startswith('AMD'), 'GPU'] = 'AMD'
+    features['Touchscreen'] = data['ScreenResolution'].str.contains(
+        'Touchscreen', regex=False
+    ).map({True: 'Yes', False: 'No'})
+    features['IPS'] = data['ScreenResolution'].str.contains(
+        'IPS', regex=False
+    ).map({True: 'Yes', False: 'No'})
+    features['Price_USD'] = data['Price_euros'].astype(float) * EUR_TO_USD
+    return features
+
+
+def find_matching_dataset_price(selected_features):
+    data = load_price_dataset()
+    matches = (
+        data['Ram_GB'].eq(selected_features['Ram_GB'])
+        & data['Weight_KG'].round(2).eq(round(selected_features['Weight_KG'], 2))
+    )
+    for column in ('Company', 'TypeName', 'OpSys', 'CPU', 'GPU', 'Touchscreen', 'IPS'):
+        matches &= data[column].eq(selected_features[column])
+
+    matching_prices = data.loc[matches, 'Price_USD']
+    if matching_prices.empty:
+        return None, 0
+    return round(float(matching_prices.mean()), 2), len(matching_prices)
+
+
+def prediction(lst, ram, weight, company, typename, opsys, cpu, gpu, touchscreen, ips):
+    filename = MODEL_PATH
+    expected_hash = os.environ.get('MODEL_SHA256')
+    if expected_hash:
+        actual_hash = hashlib.sha256(filename.read_bytes()).hexdigest()
+        if actual_hash.lower() != expected_hash.lower():
+            raise RuntimeError('The model integrity check failed.')
+
+    with open(filename, 'rb') as file:
+        model = pickle.load(file)
+
+    form_values = form_features(
+        ram, weight, company, typename, opsys, cpu, gpu, touchscreen, ips
+    )
     return model.predict(pd.DataFrame([form_values]))[0]
 
 @app.route('/', methods =['POST', 'GET'])
 def index():
     pred_value = 0
     error = None
+    actual_price = None
+    matching_laptops = 0
+    comparison_error = None
+    actual_chart_y = None
+    predicted_chart_y = None
+    backend_logs = []
     if request.method == 'POST':
+        backend_logs.append('[REQUEST] POST / HTTP/1.1 from 127.0.0.1')
         values = {field: request.form.get(field) for field in ALLOWED_VALUES}
         invalid_fields = [
             field for field, allowed in ALLOWED_VALUES.items()
@@ -65,21 +130,101 @@ def index():
 
         if invalid_fields:
             error = 'Please select a valid value for every laptop field.'
+            backend_logs.append(f'[ERROR] Invalid fields detected: {", ".join(invalid_fields)}')
         else:
+            try:
+                ram_value = float(request.form.get('ram', ''))
+                weight_value = float(request.form.get('weight', ''))
+                valid_ram = (
+                    math.isfinite(ram_value)
+                    and ram_value.is_integer()
+                    and ram_value in RAM_VALUES
+                )
+                valid_weight = (
+                    math.isfinite(weight_value)
+                    and round(weight_value, 2) == weight_value
+                    and MIN_WEIGHT_KG <= weight_value <= MAX_WEIGHT_KG
+                )
+            except (TypeError, ValueError):
+                valid_ram = False
+                valid_weight = False
+
+            if not valid_ram or not valid_weight:
+                error = 'Enter a supported RAM value (2–64 GB) and a weight from 0.69–4.7 kg.'
+                backend_logs.append(f'[ERROR] Parameter validation failed: ram={request.form.get("ram")}, weight={request.form.get("weight")}')
+
+        if error is None:
             touchscreen = bool(request.form.getlist('touchscreen'))
             ips = bool(request.form.getlist('ips'))
+            backend_logs.append(f'[CONFIG] Parameters: RAM={int(ram_value)}GB, Weight={weight_value}kg, OEM={values["company"]}, Type={values["typename"]}, OS={values["opsys"]}, CPU={values["cpuname"]}, GPU={values["gpuname"]}, Touch={touchscreen}, IPS={ips}')
             try:
+                backend_logs.append('[PIPELINE] Encoding feature vector for model input...')
+                selected_features = form_features(
+                    ram_value, weight_value, values['company'],
+                    values['typename'], values['opsys'], values['cpuname'],
+                    values['gpuname'], touchscreen, ips
+                )
+                backend_logs.append('[MODEL] Loading weights: predictor_normalized.pickle')
                 predicted_eur = float(prediction(
-                    [], values['ram'], values['weight'], values['company'],
+                    [], ram_value, weight_value, values['company'],
                     values['typename'], values['opsys'], values['cpuname'],
                     values['gpuname'], touchscreen, ips
                 ))
                 pred_value = round(predicted_eur * EUR_TO_USD, 2)
-            except (OSError, RuntimeError, TypeError, ValueError):
+                backend_logs.append(f'[INFERENCE] Model raw output: EUR {predicted_eur:.2f}')
+                backend_logs.append(f'[CONVERSION] EUR to USD conversion (@{EUR_TO_USD}): USD {pred_value:.2f}')
+            except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 app.logger.exception('Laptop price prediction failed')
                 error = 'Unable to calculate the estimate right now.'
+                backend_logs.append(f'[ERROR] Prediction failed: {str(exc)}')
 
-    return render_template('index.html', pred_value=pred_value, error=error)
+            if error is None:
+                try:
+                    backend_logs.append('[DATASET] Scanning reference dataset laptop_price.csv (1,303 rows)...')
+                    actual_price, matching_laptops = find_matching_dataset_price(selected_features)
+                    if actual_price is not None:
+                        backend_logs.append(f'[BENCHMARK] Matched {matching_laptops} configuration(s) in dataset with mean: USD {actual_price:.2f}')
+                    else:
+                        backend_logs.append('[BENCHMARK] No exact dataset matches found for selected configuration.')
+                except (OSError, UnicodeError, ValueError, KeyError, pd.errors.ParserError) as exc:
+                    app.logger.exception('Laptop price dataset lookup failed')
+                    comparison_error = 'The dataset price comparison is currently unavailable.'
+                    backend_logs.append(f'[WARNING] Dataset lookup unavailable: {str(exc)}')
+
+            if error is None and actual_price is not None:
+                chart_max = max(actual_price, pred_value, 1)
+                chart_top = 42
+                chart_bottom = 142
+                chart_height = chart_bottom - chart_top
+                actual_chart_y = chart_bottom - (actual_price / chart_max * chart_height)
+                predicted_chart_y = chart_bottom - (pred_value / chart_max * chart_height)
+
+            if error is None:
+                backend_logs.append(f'[SUCCESS] Execution complete. Estimated Price: ${pred_value:,.2f} USD')
+
+        if request.headers.get('X-Requested-With') == 'XMLHttpRequest' or request.headers.get('Accept') == 'application/json':
+            return {
+                'success': error is None,
+                'pred_value': pred_value,
+                'error': error,
+                'actual_price': actual_price,
+                'matching_laptops': matching_laptops,
+                'backend_logs': backend_logs,
+            }
+
+    model_active = MODEL_PATH.is_file()
+    return render_template(
+        'index.html',
+        pred_value=pred_value,
+        error=error,
+        model_active=model_active,
+        actual_price=actual_price,
+        matching_laptops=matching_laptops,
+        comparison_error=comparison_error,
+        actual_chart_y=actual_chart_y,
+        predicted_chart_y=predicted_chart_y,
+        backend_logs=backend_logs,
+    )
 
 if __name__ == '__main__':
     app.run(debug=False)

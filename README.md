@@ -11,6 +11,10 @@ The project includes a Jupyter notebook for exploring and training the model and
 - Displays the estimate in US dollars.
 - Includes the training dataset, model-building notebook, and serialized model.
 
+## Preview
+
+![Laptop Price Predictor UI](docs/images/ui-preview.jpg)
+
 ## Project Structure
 
 ```text

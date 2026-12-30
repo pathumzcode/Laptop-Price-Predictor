@@ -1,250 +1,445 @@
 <!DOCTYPE html>
-<html lang="en">
+<html lang="en" data-theme="dark">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <meta name="theme-color" content="#F4F7F8">
+    <meta name="theme-color" content="#050807">
     <title>Laptop Price Predictor</title>
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-    <link href="https://fonts.googleapis.com/css2?family=Roboto:wght@300;400;500;700&display=swap" rel="stylesheet">
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;600&display=swap" rel="stylesheet">
     <link rel="stylesheet" href="{{ url_for('static', filename='style.css') }}">
+    <script>
+        (function () {
+            try {
+                var saved = localStorage.getItem('lpp-theme');
+                if (saved === 'light' || saved === 'dark') {
+                    document.documentElement.setAttribute('data-theme', saved);
+                }
+            } catch (e) {}
+        })();
+    </script>
 </head>
 <body>
     <header class="site-header">
         <div class="header-inner">
-            <div class="header-copy">
-                <h1>Laptop Price Predictor</h1>
-                <p>Estimate laptop prices based on your specifications.</p>
+            <div class="brand-copy">
+                <a href="/" class="brand-title">Laptop Price Predictor</a>
+                <p class="brand-subtitle">High-Precision ML Regression Engine</p>
             </div>
-            <div class="model-status {{ 'is-active' if model_active else 'is-inactive' }}" role="status">
-                <span class="status-dot" aria-hidden="true"></span>
-                {{ 'Model Active' if model_active else 'Model Unavailable' }}
+            <div class="header-actions">
+                <div class="model-pill {{ 'is-active' if model_active else 'is-inactive' }}" role="status">
+                    <span class="status-dot" aria-hidden="true"></span>
+                    <span>{{ 'Model: Random Forest Regressor' if model_active else 'Model: Unavailable' }}</span>
+                </div>
+                <button
+                    type="button"
+                    class="theme-toggle"
+                    id="theme-toggle"
+                    aria-label="Toggle light or dark theme"
+                    title="Toggle theme"
+                >
+                    <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <circle cx="12" cy="12" r="4"></circle>
+                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
+                    </svg>
+                    <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
+                    </svg>
+                </button>
             </div>
         </div>
     </header>
 
     <main class="page-shell">
+        <div class="page-heading">
+            <h1>Predict laptop price</h1>
+        </div>
+
         <div class="content-grid">
-            <section class="form-panel card" aria-labelledby="details-heading">
-                <div class="section-heading">
-                    <h2 id="details-heading">Laptop Specifications</h2>
-                    <p>Select the specifications of your laptop.</p>
+            <section class="card form-card" aria-labelledby="specs-heading">
+                <div class="card-header">
+                    <div>
+                        <h2 id="specs-heading">Laptop Specifications</h2>
+                        <p class="card-subtitle">Hardware &amp; display configuration for USD estimate</p>
+                    </div>
+                    <button type="button" class="btn-clear" id="clear-btn">Clear All</button>
                 </div>
 
-                <form action="/" method="POST">
-                    <fieldset class="field-group hardware-group">
-                        <legend>Hardware</legend>
-                        <div class="field-grid">
-                            <div class="inputfield">
-                                <div class="label-row">
-                                    <label for="ram">RAM (GB)</label>
-                                    <span class="parameter-range">2–64 GB</span>
-                                </div>
-                                <div class="custom_select">
-                                    <select
-                                        class="input"
-                                        id="ram"
-                                        name="ram"
-                                        required
-                                        aria-describedby="ram-help"
-                                    >
-                                        <option value="" {% if not request.form.get('ram') %}selected{% endif %} disabled>Select RAM</option>
-                                        <option value="2" {% if request.form.get('ram') == '2' %}selected{% endif %}>2 GB</option>
-                                        <option value="4" {% if request.form.get('ram') == '4' %}selected{% endif %}>4 GB</option>
-                                        <option value="6" {% if request.form.get('ram') == '6' %}selected{% endif %}>6 GB</option>
-                                        <option value="8" {% if request.form.get('ram') == '8' %}selected{% endif %}>8 GB</option>
-                                        <option value="12" {% if request.form.get('ram') == '12' %}selected{% endif %}>12 GB</option>
-                                        <option value="16" {% if request.form.get('ram') == '16' %}selected{% endif %}>16 GB</option>
-                                        <option value="24" {% if request.form.get('ram') == '24' %}selected{% endif %}>24 GB</option>
-                                        <option value="32" {% if request.form.get('ram') == '32' %}selected{% endif %}>32 GB</option>
-                                        <option value="64" {% if request.form.get('ram') == '64' %}selected{% endif %}>64 GB</option>
-                                    </select>
-                                </div>
-                                <p class="input-help" id="ram-help">
-                                    Choose a RAM size supported by the dataset.
-                                </p>
+                <form action="/" method="POST" id="predict-form" novalidate>
+                    <div class="field-grid">
+                        <div class="field-item">
+                            <div class="label-row">
+                                <label for="ram">RAM</label>
+                                <span class="unit-pill">GB</span>
                             </div>
-                            <div class="inputfield">
-                                <div class="label-row">
-                                    <label for="weight">Weight (KG)</label>
-                                    <span class="parameter-range">0.69–4.70 kg</span>
-                                </div>
-                                <input
-                                    class="input numeric-input"
-                                    type="number"
-                                    id="weight"
-                                    name="weight"
-                                    min="0.69"
-                                    max="4.70"
-                                    step="0.01"
-                                    required
-                                    inputmode="decimal"
-                                    placeholder="Enter weight"
-                                    value="{{ request.form.get('weight', '') }}"
-                                    aria-describedby="weight-help"
-                                >
-                                <p class="input-help" id="weight-help">
-                                    Enter the laptop's weight in kilograms.
-                                </p>
-                            </div>
-                            <div class="inputfield">
-                                <label for="cpuname">CPU</label>
-                                <div class="custom_select">
-                                    <select class="input" id="cpuname" name="cpuname" required>
-                                        <option value="" selected hidden>Select CPU</option>
-                                        <option value="intelcorei3" {% if request.form.get('cpuname') == 'intelcorei3' %}selected{% endif %}>Intel Core i3</option>
-                                        <option value="intelcorei5" {% if request.form.get('cpuname') == 'intelcorei5' %}selected{% endif %}>Intel Core i5</option>
-                                        <option value="intelcorei7" {% if request.form.get('cpuname') == 'intelcorei7' %}selected{% endif %}>Intel Core i7</option>
-                                        <option value="amd" {% if request.form.get('cpuname') == 'amd' %}selected{% endif %}>AMD</option>
-                                        <option value="other" {% if request.form.get('cpuname') == 'other' %}selected{% endif %}>Other</option>
-                                    </select>
-                                </div>
-                            </div>
-                            <div class="inputfield">
-                                <label for="gpuname">GPU</label>
-                                <div class="custom_select">
-                                    <select class="input" id="gpuname" name="gpuname" required>
-                                        <option value="" selected hidden>Select GPU</option>
-                                        <option value="intel" {% if request.form.get('gpuname') == 'intel' %}selected{% endif %}>Intel</option>
-                                        <option value="amd" {% if request.form.get('gpuname') == 'amd' %}selected{% endif %}>AMD</option>
-                                        <option value="nvidia" {% if request.form.get('gpuname') == 'nvidia' %}selected{% endif %}>Nvidia</option>
-                                    </select>
-                                </div>
-                            </div>
+                            <select class="control" id="ram" name="ram" required>
+                                <option value="" {% if not request.form.get('ram') %}selected{% endif %} disabled>Select RAM</option>
+                                {% for size in ['2', '4', '6', '8', '12', '16', '24', '32', '64'] %}
+                                <option value="{{ size }}" {% if request.form.get('ram') == size %}selected{% endif %}>{{ size }} GB</option>
+                                {% endfor %}
+                            </select>
                         </div>
-                    </fieldset>
 
-                    <fieldset class="field-group details-group">
-                        <legend>Laptop Details</legend>
-                        <div class="field-grid">
-                            <div class="inputfield">
+                        <div class="field-item">
+                            <div class="label-row">
+                                <label for="weight">Weight</label>
+                                <span class="unit-pill">kg</span>
+                            </div>
+                            <input
+                                class="control control-mono"
+                                type="number"
+                                id="weight"
+                                name="weight"
+                                min="0.69"
+                                max="4.70"
+                                step="0.01"
+                                required
+                                inputmode="decimal"
+                                placeholder="1.85"
+                                value="{{ request.form.get('weight', '') }}"
+                            >
+                        </div>
+
+                        <div class="field-item">
+                            <div class="label-row">
                                 <label for="company">Brand</label>
-                                <div class="custom_select">
-                                    <select class="input" id="company" name="company" required>
-                                        <option value="" selected hidden>Select brand</option>
-                                        <option value="acer" {% if request.form.get('company') == 'acer' %}selected{% endif %}>Acer</option>
-                                        <option value="apple" {% if request.form.get('company') == 'apple' %}selected{% endif %}>Apple</option>
-                                        <option value="asus" {% if request.form.get('company') == 'asus' %}selected{% endif %}>Asus</option>
-                                        <option value="dell" {% if request.form.get('company') == 'dell' %}selected{% endif %}>Dell</option>
-                                        <option value="hp" {% if request.form.get('company') == 'hp' %}selected{% endif %}>HP</option>
-                                        <option value="lenovo" {% if request.form.get('company') == 'lenovo' %}selected{% endif %}>Lenovo</option>
-                                        <option value="msi" {% if request.form.get('company') == 'msi' %}selected{% endif %}>MSI</option>
-                                        <option value="toshiba" {% if request.form.get('company') == 'toshiba' %}selected{% endif %}>Toshiba</option>
-                                        <option value="other" {% if request.form.get('company') == 'other' %}selected{% endif %}>Other</option>
-                                    </select>
-                                </div>
+                                <span class="unit-pill">OEM</span>
                             </div>
-                            <div class="inputfield">
+                            <select class="control" id="company" name="company" required>
+                                <option value="" {% if not request.form.get('company') %}selected{% endif %} disabled>Select brand</option>
+                                <option value="acer" {% if request.form.get('company') == 'acer' %}selected{% endif %}>Acer</option>
+                                <option value="apple" {% if request.form.get('company') == 'apple' %}selected{% endif %}>Apple</option>
+                                <option value="asus" {% if request.form.get('company') == 'asus' %}selected{% endif %}>Asus</option>
+                                <option value="dell" {% if request.form.get('company') == 'dell' %}selected{% endif %}>Dell</option>
+                                <option value="hp" {% if request.form.get('company') == 'hp' %}selected{% endif %}>HP</option>
+                                <option value="lenovo" {% if request.form.get('company') == 'lenovo' %}selected{% endif %}>Lenovo</option>
+                                <option value="msi" {% if request.form.get('company') == 'msi' %}selected{% endif %}>MSI</option>
+                                <option value="toshiba" {% if request.form.get('company') == 'toshiba' %}selected{% endif %}>Toshiba</option>
+                                <option value="other" {% if request.form.get('company') == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field-item">
+                            <div class="label-row">
                                 <label for="typename">Laptop Type</label>
-                                <div class="custom_select">
-                                    <select class="input" id="typename" name="typename" required>
-                                        <option value="" selected hidden>Select type</option>
-                                        <option value="2in1convertible" {% if request.form.get('typename') == '2in1convertible' %}selected{% endif %}>2 in 1 Convertible</option>
-                                        <option value="gaming" {% if request.form.get('typename') == 'gaming' %}selected{% endif %}>Gaming</option>
-                                        <option value="netbook" {% if request.form.get('typename') == 'netbook' %}selected{% endif %}>Net Book</option>
-                                        <option value="notebook" {% if request.form.get('typename') == 'notebook' %}selected{% endif %}>Note Book</option>
-                                        <option value="ultrabook" {% if request.form.get('typename') == 'ultrabook' %}selected{% endif %}>Ultra Book</option>
-                                        <option value="workstation" {% if request.form.get('typename') == 'workstation' %}selected{% endif %}>Workstation</option>
-                                    </select>
-                                </div>
+                                <span class="unit-pill">form</span>
                             </div>
-                            <div class="inputfield">
+                            <select class="control" id="typename" name="typename" required>
+                                <option value="" {% if not request.form.get('typename') %}selected{% endif %} disabled>Select type</option>
+                                <option value="2in1convertible" {% if request.form.get('typename') == '2in1convertible' %}selected{% endif %}>2 in 1 Convertible</option>
+                                <option value="gaming" {% if request.form.get('typename') == 'gaming' %}selected{% endif %}>Gaming</option>
+                                <option value="netbook" {% if request.form.get('typename') == 'netbook' %}selected{% endif %}>Netbook</option>
+                                <option value="notebook" {% if request.form.get('typename') == 'notebook' %}selected{% endif %}>Notebook</option>
+                                <option value="ultrabook" {% if request.form.get('typename') == 'ultrabook' %}selected{% endif %}>Ultrabook</option>
+                                <option value="workstation" {% if request.form.get('typename') == 'workstation' %}selected{% endif %}>Workstation</option>
+                            </select>
+                        </div>
+
+                        <div class="field-item">
+                            <div class="label-row">
+                                <label for="cpuname">CPU</label>
+                                <span class="unit-pill">chip</span>
+                            </div>
+                            <select class="control" id="cpuname" name="cpuname" required>
+                                <option value="" {% if not request.form.get('cpuname') %}selected{% endif %} disabled>Select CPU</option>
+                                <option value="intelcorei3" {% if request.form.get('cpuname') == 'intelcorei3' %}selected{% endif %}>Intel Core i3</option>
+                                <option value="intelcorei5" {% if request.form.get('cpuname') == 'intelcorei5' %}selected{% endif %}>Intel Core i5</option>
+                                <option value="intelcorei7" {% if request.form.get('cpuname') == 'intelcorei7' %}selected{% endif %}>Intel Core i7</option>
+                                <option value="amd" {% if request.form.get('cpuname') == 'amd' %}selected{% endif %}>AMD</option>
+                                <option value="other" {% if request.form.get('cpuname') == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field-item">
+                            <div class="label-row">
+                                <label for="gpuname">GPU</label>
+                                <span class="unit-pill">gfx</span>
+                            </div>
+                            <select class="control" id="gpuname" name="gpuname" required>
+                                <option value="" {% if not request.form.get('gpuname') %}selected{% endif %} disabled>Select GPU</option>
+                                <option value="intel" {% if request.form.get('gpuname') == 'intel' %}selected{% endif %}>Intel</option>
+                                <option value="amd" {% if request.form.get('gpuname') == 'amd' %}selected{% endif %}>AMD</option>
+                                <option value="nvidia" {% if request.form.get('gpuname') == 'nvidia' %}selected{% endif %}>Nvidia</option>
+                            </select>
+                        </div>
+
+                        <div class="field-item">
+                            <div class="label-row">
                                 <label for="opsys">Operating System</label>
-                                <div class="custom_select">
-                                    <select class="input" id="opsys" name="opsys" required>
-                                        <option value="" selected hidden>Select system</option>
-                                        <option value="windows" {% if request.form.get('opsys') == 'windows' %}selected{% endif %}>Windows</option>
-                                        <option value="mac" {% if request.form.get('opsys') == 'mac' %}selected{% endif %}>Mac</option>
-                                        <option value="linux" {% if request.form.get('opsys') == 'linux' %}selected{% endif %}>Linux</option>
-                                        <option value="other" {% if request.form.get('opsys') == 'other' %}selected{% endif %}>Other</option>
-                                    </select>
-                                </div>
+                                <span class="unit-pill">OS</span>
+                            </div>
+                            <select class="control" id="opsys" name="opsys" required>
+                                <option value="" {% if not request.form.get('opsys') %}selected{% endif %} disabled>Select system</option>
+                                <option value="windows" {% if request.form.get('opsys') == 'windows' %}selected{% endif %}>Windows</option>
+                                <option value="mac" {% if request.form.get('opsys') == 'mac' %}selected{% endif %}>Mac</option>
+                                <option value="linux" {% if request.form.get('opsys') == 'linux' %}selected{% endif %}>Linux</option>
+                                <option value="other" {% if request.form.get('opsys') == 'other' %}selected{% endif %}>Other</option>
+                            </select>
+                        </div>
+
+                        <div class="field-item">
+                            <div class="label-row">
+                                <span class="label-text">Display Options</span>
+                                <span class="unit-pill">panel</span>
+                            </div>
+                            <div class="toggle-group">
+                                <label class="toggle-chip" for="touchscreen">
+                                    <input type="checkbox" id="touchscreen" name="touchscreen" {% if request.form.get('touchscreen') %}checked{% endif %}>
+                                    <span class="chip-dot" aria-hidden="true"></span>
+                                    <span>Touch</span>
+                                </label>
+                                <label class="toggle-chip" for="ips">
+                                    <input type="checkbox" id="ips" name="ips" {% if request.form.get('ips') %}checked{% endif %}>
+                                    <span class="chip-dot" aria-hidden="true"></span>
+                                    <span>IPS</span>
+                                </label>
                             </div>
                         </div>
-                    </fieldset>
+                    </div>
 
-                    <fieldset class="field-group feature-group">
-                        <legend>Additional Features</legend>
-                        <div class="check-options">
-                            <label class="check-option" for="touchscreen">
-                                <input type="checkbox" id="touchscreen" name="touchscreen" {% if request.form.get('touchscreen') %}checked{% endif %}>
-                                <span>Touchscreen</span>
-                            </label>
-                            <label class="check-option" for="ips">
-                                <input type="checkbox" id="ips" name="ips" {% if request.form.get('ips') %}checked{% endif %}>
-                                <span>IPS Display</span>
-                            </label>
+                    <div class="summary-strip" aria-label="Selected configuration summary">
+                        <div class="summary-cell">
+                            <span class="summary-label">Memory</span>
+                            <span class="summary-value" id="sum-ram">{{ request.form.get('ram') + ' GB' if request.form.get('ram') else '—' }}</span>
+                            <span class="summary-hint">Target: 8–32 GB</span>
                         </div>
-                    </fieldset>
+                        <div class="summary-cell">
+                            <span class="summary-label">Weight</span>
+                            <span class="summary-value" id="sum-weight">{{ request.form.get('weight') + ' kg' if request.form.get('weight') else '—' }}</span>
+                            <span class="summary-hint">0.69–4.70 kg</span>
+                        </div>
+                        <div class="summary-cell">
+                            <span class="summary-label">Display</span>
+                            <span class="summary-value" id="sum-display">
+                                {% if request.form.get('touchscreen') and request.form.get('ips') %}Touch + IPS
+                                {% elif request.form.get('touchscreen') %}Touch
+                                {% elif request.form.get('ips') %}IPS
+                                {% else %}Standard{% endif %}
+                            </span>
+                            <span class="summary-hint">Panel features</span>
+                        </div>
+                        <div class="summary-cell">
+                            <span class="summary-label">Readiness</span>
+                            <span class="summary-value" id="sum-ready">—</span>
+                            <span class="summary-hint">Required fields</span>
+                        </div>
+                    </div>
 
-                    <button class="btn" type="submit">Predict Laptop Price</button>
+                    <button type="submit" class="btn-submit" id="submit-btn">
+                        <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+                            <rect x="3" y="4" width="18" height="12" rx="2"></rect>
+                            <path d="M2 20h20"></path>
+                        </svg>
+                        <span>Estimate price</span>
+                    </button>
                 </form>
             </section>
 
-            <section class="result-panel card" aria-labelledby="result-heading">
-                <div class="section-heading">
-                    <h2 id="result-heading">Estimated Price</h2>
-                    <p>Your estimate will appear here.</p>
-                </div>
-                <div class="result" aria-live="polite">
+            <div class="right-column">
+                <section class="card result-card" aria-labelledby="result-heading" aria-live="polite">
+                    <div class="result-header">
+                        <h2 id="result-heading">Estimated Laptop Price</h2>
+                        <p class="card-subtitle">Calculated estimate in US dollars</p>
+                    </div>
+
                     {% if error %}
-                    <p class="error" role="alert">{{ error }}</p>
-                    {% elif pred_value %}
-                    <div class="price-result" role="status">
-                        <p class="result-label">Estimated laptop price</p>
-                        <p class="price">${{ "{:,.2f}".format(pred_value) }}</p>
-                        <p class="result-copy">Based on the specifications you selected.</p>
-                        {% if comparison_error %}
-                        <p class="chart-hint" role="status">{{ comparison_error }}</p>
-                        {% elif actual_price is not none %}
-                        <figure class="comparison-chart">
-                            <figcaption id="comparison-chart-title">Dataset actual vs. predicted price</figcaption>
-                            <svg
-                                class="price-chart"
-                                viewBox="0 0 360 190"
-                                role="img"
-                                aria-labelledby="comparison-chart-title comparison-chart-description"
-                            >
-                                <desc id="comparison-chart-description">
-                                    Average actual dataset price ${{ "{:,.2f}".format(actual_price) }} from {{ matching_laptops }} exact specification matches compared with predicted price ${{ "{:,.2f}".format(pred_value) }}.
-                                </desc>
-                                <line class="chart-grid" x1="34" y1="36" x2="326" y2="36"></line>
-                                <line class="chart-grid" x1="34" y1="89" x2="326" y2="89"></line>
-                                <line class="chart-axis" x1="34" y1="142" x2="326" y2="142"></line>
-                                <line
-                                    class="chart-line"
-                                    x1="104"
-                                    y1="{{ actual_chart_y }}"
-                                    x2="256"
-                                    y2="{{ predicted_chart_y }}"
-                                ></line>
-                                <circle class="chart-point chart-point-actual" cx="104" cy="{{ actual_chart_y }}" r="6"></circle>
-                                <circle class="chart-point chart-point-predicted" cx="256" cy="{{ predicted_chart_y }}" r="6"></circle>
-                                <text class="chart-value" x="104" y="{{ actual_chart_y - 12 }}">${{ "{:,.2f}".format(actual_price) }}</text>
-                                <text class="chart-value" x="256" y="{{ predicted_chart_y - 12 }}">${{ "{:,.2f}".format(pred_value) }}</text>
-                                <text class="chart-label" x="104" y="168">Dataset avg.</text>
-                                <text class="chart-label" x="256" y="168">Predicted</text>
-                            </svg>
-                            <p class="chart-hint">Average actual price from {{ matching_laptops }} exact specification {{ 'match' if matching_laptops == 1 else 'matches' }} in the dataset.</p>
-                        </figure>
-                        {% elif request.method == 'POST' %}
-                        <p class="chart-hint" role="status">No dataset rows match all the selected specifications, so an actual-price comparison is unavailable.</p>
+                    <div class="error-banner" role="alert">{{ error }}</div>
+                    {% endif %}
+
+                    <div class="price-display">
+                        {% if pred_value %}
+                        <p class="price-hero">≈ ${{ "{:,.0f}".format(pred_value) }} <span class="price-unit">USD</span></p>
+                        <p class="price-exact">${{ "{:,.2f}".format(pred_value) }} USD · EUR rate 1.17</p>
                         {% else %}
-                        <p class="chart-hint">Submit specifications to compare the estimate with matching laptop prices in the dataset.</p>
+                        <p class="price-hero is-empty">≈ $0 <span class="price-unit">USD</span></p>
+                        <p class="price-exact">$0.00 USD</p>
                         {% endif %}
                     </div>
-                    {% else %}
-                    <p class="placeholder">Complete the specifications and select Predict Laptop Price to see your estimate.</p>
-                    {% endif %}
-                </div>
-                <p class="disclaimer">Price estimates are for reference and may differ from actual market prices.</p>
-            </section>
-        </div>
 
-        <footer class="site-footer">
-            <p>&copy; 2026 Pathum Lakshan Bandara</p>
-        </footer>
+                    {% set bar_pct = ((pred_value / 5000) * 100) if pred_value else 0 %}
+                    {% if bar_pct > 100 %}{% set bar_pct = 100 %}{% endif %}
+                    <div class="price-scale">
+                        <div class="scale-labels">
+                            <span>$0</span>
+                            <span>$2,500</span>
+                            <span>$5,000+</span>
+                        </div>
+                        <div class="scale-track" role="progressbar" aria-valuemin="0" aria-valuemax="5000" aria-valuenow="{{ pred_value | round(0) }}">
+                            <div class="scale-fill" style="width: {{ '%.1f' % bar_pct }}%;"></div>
+                        </div>
+                    </div>
+
+                    {% if pred_value and not error %}
+                        {% if comparison_error %}
+                        <p class="compare-note">{{ comparison_error }}</p>
+                        {% elif actual_price is not none %}
+                        <div class="compare-box">
+                            <div class="compare-head">
+                                <span>Dataset avg. vs Predicted</span>
+                                <span class="compare-badge">{{ matching_laptops }} {{ 'match' if matching_laptops == 1 else 'matches' }}</span>
+                            </div>
+                            <svg
+                                class="price-chart"
+                                viewBox="0 0 360 178"
+                                role="img"
+                                aria-label="Average actual dataset price ${{ '{:,.2f}'.format(actual_price) }} compared with predicted price ${{ '{:,.2f}'.format(pred_value) }}"
+                            >
+                                <line class="chart-grid" x1="28" y1="42" x2="332" y2="42"></line>
+                                <line class="chart-grid" x1="28" y1="92" x2="332" y2="92"></line>
+                                <line class="chart-axis" x1="28" y1="142" x2="332" y2="142"></line>
+                                <line class="chart-line" x1="104" y1="{{ actual_chart_y }}" x2="256" y2="{{ predicted_chart_y }}"></line>
+                                <circle class="chart-dot-actual" cx="104" cy="{{ actual_chart_y }}" r="6"></circle>
+                                <circle class="chart-dot-pred" cx="256" cy="{{ predicted_chart_y }}" r="6"></circle>
+                                <text class="chart-value" x="104" y="{{ actual_chart_y - 12 }}">${{ "{:,.2f}".format(actual_price) }}</text>
+                                <text class="chart-value is-accent" x="256" y="{{ predicted_chart_y - 12 }}">${{ "{:,.2f}".format(pred_value) }}</text>
+                                <text class="chart-label" x="104" y="164">Dataset avg.</text>
+                                <text class="chart-label" x="256" y="164">Predicted</text>
+                            </svg>
+                        </div>
+                        {% elif request.method == 'POST' %}
+                        <p class="compare-note">No exact dataset matches found for this configuration.</p>
+                        {% endif %}
+                    {% endif %}
+                </section>
+
+                <section class="card ranges-card" aria-labelledby="ranges-heading">
+                    <div class="ranges-header">
+                        <div class="ranges-icon" aria-hidden="true">
+                            <svg viewBox="0 0 24 24" width="16" height="16" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round">
+                                <line x1="4" y1="6" x2="20" y2="6"></line>
+                                <line x1="4" y1="12" x2="20" y2="12"></line>
+                                <line x1="4" y1="18" x2="14" y2="18"></line>
+                            </svg>
+                        </div>
+                        <div>
+                            <h2 id="ranges-heading">Typical Feature Ranges</h2>
+                            <p class="card-subtitle">Standard dataset baseline intervals</p>
+                        </div>
+                    </div>
+
+                    <table class="ranges-table">
+                        <thead>
+                            <tr>
+                                <th scope="col">Feature</th>
+                                <th scope="col">Typical Range</th>
+                            </tr>
+                        </thead>
+                        <tbody>
+                            <tr>
+                                <td>RAM <span class="unit-inline">GB</span></td>
+                                <td class="range-val">2–64</td>
+                            </tr>
+                            <tr>
+                                <td>Weight <span class="unit-inline">kg</span></td>
+                                <td class="range-val">0.69–4.70</td>
+                            </tr>
+                            <tr>
+                                <td>Brands <span class="unit-inline">OEM</span></td>
+                                <td class="range-val">8 + Other</td>
+                            </tr>
+                            <tr>
+                                <td>Type <span class="unit-inline">form</span></td>
+                                <td class="range-val">6 classes</td>
+                            </tr>
+                            <tr>
+                                <td>CPU <span class="unit-inline">chip</span></td>
+                                <td class="range-val">i3 / i5 / i7 / AMD</td>
+                            </tr>
+                            <tr>
+                                <td>GPU <span class="unit-inline">gfx</span></td>
+                                <td class="range-val">Intel / AMD / Nvidia</td>
+                            </tr>
+                            <tr>
+                                <td>OS <span class="unit-inline">sys</span></td>
+                                <td class="range-val">Win / Mac / Linux</td>
+                            </tr>
+                            <tr>
+                                <td>Display <span class="unit-inline">panel</span></td>
+                                <td class="range-val">Touch / IPS</td>
+                            </tr>
+                        </tbody>
+                    </table>
+                </section>
+            </div>
+        </div>
     </main>
+
+    <footer class="site-footer">
+        <p>Laptop Price Predictor &bull; Machine Learning Regression Model &bull; Developed by Pathum Lakshan Bandara</p>
+    </footer>
+
+    <script>
+        (function () {
+            var root = document.documentElement;
+            var toggle = document.getElementById('theme-toggle');
+            var form = document.getElementById('predict-form');
+            var clearBtn = document.getElementById('clear-btn');
+
+            var sumRam = document.getElementById('sum-ram');
+            var sumWeight = document.getElementById('sum-weight');
+            var sumDisplay = document.getElementById('sum-display');
+            var sumReady = document.getElementById('sum-ready');
+
+            var requiredIds = ['ram', 'weight', 'company', 'typename', 'cpuname', 'gpuname', 'opsys'];
+
+            function updateSummary() {
+                var ramVal = document.getElementById('ram').value;
+                var weightVal = document.getElementById('weight').value;
+                var touch = document.getElementById('touchscreen').checked;
+                var ips = document.getElementById('ips').checked;
+
+                sumRam.textContent = ramVal ? ramVal + ' GB' : '—';
+                sumWeight.textContent = weightVal ? Number(weightVal).toFixed(2) + ' kg' : '—';
+
+                if (touch && ips) {
+                    sumDisplay.textContent = 'Touch + IPS';
+                } else if (touch) {
+                    sumDisplay.textContent = 'Touch';
+                } else if (ips) {
+                    sumDisplay.textContent = 'IPS';
+                } else {
+                    sumDisplay.textContent = 'Standard';
+                }
+
+                var filled = 0;
+                for (var i = 0; i < requiredIds.length; i++) {
+                    if (document.getElementById(requiredIds[i]).value) {
+                        filled++;
+                    }
+                }
+                sumReady.textContent = filled + '/' + requiredIds.length;
+                sumReady.classList.toggle('is-complete', filled === requiredIds.length);
+            }
+
+            if (toggle) {
+                toggle.addEventListener('click', function () {
+                    var next = root.getAttribute('data-theme') === 'light' ? 'dark' : 'light';
+                    root.setAttribute('data-theme', next);
+                    try {
+                        localStorage.setItem('lpp-theme', next);
+                    } catch (e) {}
+                });
+            }
+
+            if (form) {
+                form.addEventListener('change', updateSummary);
+                form.addEventListener('input', updateSummary);
+            }
+
+            if (clearBtn && form) {
+                clearBtn.addEventListener('click', function () {
+                    for (var i = 0; i < requiredIds.length; i++) {
+                        document.getElementById(requiredIds[i]).value = '';
+                    }
+                    document.getElementById('touchscreen').checked = false;
+                    document.getElementById('ips').checked = false;
+                    updateSummary();
+                });
+            }
+
+            updateSummary();
+        })();
+    </script>
 </body>
 </html>

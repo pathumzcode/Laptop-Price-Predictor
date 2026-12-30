@@ -1,7 +1,5 @@
 # Laptop Price Predictor
 
-<p align="center"><img src="assets/banner.svg" alt="Laptop Price Predictor banner" width="100%"></p>
-
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
 ![Scikit-learn](https://img.shields.io/badge/Scikit--learn-F7931E?style=for-the-badge&logo=scikitlearn&logoColor=white)

@@ -922,6 +922,15 @@ body {
     align-items: center;
     justify-content: space-between;
     gap: 8px;
+    border-radius: var(--radius-control);
+    border: 1px solid var(--border-strong);
+    background: var(--input-bg);
+    color: var(--text-soft);
+    font-size: 0.82rem;
+    font-weight: 600;
+    cursor: pointer;
+    user-select: none;
+    transition: border-color 150ms ease, background-color 150ms ease, color 150ms ease;
 }
 
 .label-row label,

@@ -21,47 +21,71 @@
     </script>
 </head>
 <body>
-    <header class="site-header">
-        <div class="header-inner">
-            <div class="brand-copy">
-                <a href="/" class="brand-title">Laptop Price Predictor</a>
-                <p class="brand-subtitle">High-Precision ML Regression Engine</p>
-            </div>
-            <div class="header-actions">
-                <div class="model-pill {{ 'is-active' if model_active else 'is-inactive' }}" role="status">
-                    <span class="status-dot" aria-hidden="true"></span>
-                    <span>{{ 'Model: Random Forest Regressor' if model_active else 'Model: Unavailable' }}</span>
-                </div>
-                <button
-                    type="button"
-                    class="theme-toggle"
-                    id="theme-toggle"
-                    aria-label="Toggle light or dark theme"
-                    title="Toggle theme"
-                >
-                    <svg class="icon-sun" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <circle cx="12" cy="12" r="4"></circle>
-                        <path d="M12 2v2M12 20v2M4.93 4.93l1.41 1.41M17.66 17.66l1.41 1.41M2 12h2M20 12h2M6.34 17.66l-1.41 1.41M19.07 4.93l-1.41 1.41"></path>
-                    </svg>
-                    <svg class="icon-moon" viewBox="0 0 24 24" width="18" height="18" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
-                        <path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"></path>
-                    </svg>
-                </button>
-            </div>
-        </div>
-    </header>
-
     <main class="page-shell">
-        <div class="page-heading">
-            <h1>Predict laptop price</h1>
-        </div>
+        <nav class="top-nav" aria-label="Primary navigation">
+            <div class="brand"><span class="brand-icon" aria-hidden="true">▣</span> Laptop Price Predictor</div>
+            <div class="status"><span></span> Model Ready</div>
+        </nav>
 
-        <div class="content-grid">
-            <section class="card form-card" aria-labelledby="specs-heading">
-                <div class="card-header">
-                    <div>
-                        <h2 id="specs-heading">Laptop Specifications</h2>
-                        <p class="card-subtitle">Hardware &amp; display configuration for USD estimate</p>
+        <header class="hero">
+            <p class="eyebrow">AI-powered price estimation</p>
+            <h1 class="title">Predict Your Laptop Price</h1>
+            <p class="subtitle">Enter a few laptop specifications to get an estimated price.</p>
+        </header>
+
+        <section class="form-panel" aria-labelledby="details-heading">
+            <div class="section-heading">
+                <h2 id="details-heading">Laptop Specifications</h2>
+                <p class="form-subtitle">Select the specifications of your laptop.</p>
+            </div>
+        <form action="/" method="POST">
+            <div class="form">
+                <div class="inputfield">
+                    <label for="ram">Ram (GB)</label>
+                    <div class="custom_select">
+                        <select class="input" id="ram" name="ram" required>
+                            <option value="" selected hidden>Select</option>
+                            <option value="2" {% if request.form.get('ram') == '2' %}selected{% endif %}>2 GB</option>
+                            <option value="4" {% if request.form.get('ram') == '4' %}selected{% endif %}>4 GB</option>
+                            <option value="6" {% if request.form.get('ram') == '6' %}selected{% endif %}>6 GB</option>
+                            <option value="8" {% if request.form.get('ram') == '8' %}selected{% endif %}>8 GB</option>
+                            <option value="12" {% if request.form.get('ram') == '12' %}selected{% endif %}>12 GB</option>
+                            <option value="16" {% if request.form.get('ram') == '16' %}selected{% endif %}>16 GB</option>
+                            <option value="24" {% if request.form.get('ram') == '24' %}selected{% endif %}>24 GB</option>
+                            <option value="32" {% if request.form.get('ram') == '32' %}selected{% endif %}>32 GB</option>
+                            <option value="64" {% if request.form.get('ram') == '64' %}selected{% endif %}>64 GB</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="inputfield">
+                    <label for="weight">Weight (Kg)</label>
+                    <div class="custom_select">
+                        <select class="input" id="weight" name="weight" required>
+                            <option value="" selected hidden>Select</option>
+                            <option value="0.92" {% if request.form.get('weight') == '0.92' %}selected{% endif %}>Under 1 kg</option>
+                            <option value="1.5" {% if request.form.get('weight') == '1.5' %}selected{% endif %}>1 - 1.9 kg</option>
+                            <option value="2.0" {% if request.form.get('weight') == '2.0' %}selected{% endif %}>2 - 2.4 kg</option>
+                            <option value="2.5" {% if request.form.get('weight') == '2.5' %}selected{% endif %}>2.5 - 2.9 kg</option>
+                            <option value="3.0" {% if request.form.get('weight') == '3.0' %}selected{% endif %}>3 - 3.9 kg</option>
+                            <option value="4.0" {% if request.form.get('weight') == '4.0' %}selected{% endif %}>4 kg and above</option>
+                        </select>
+                    </div>
+                </div>
+                <div class="inputfield">
+                    <label for="company">Company</label>
+                    <div class = "custom_select">
+                        <select name="company" id="company" required>
+                            <option value="" selected hidden>Select</option>
+                            <option value="acer" {% if request.form.get('company') == 'acer' %}selected{% endif %}>Acer</option>
+                            <option value="apple" {% if request.form.get('company') == 'apple' %}selected{% endif %}>Apple</option>
+                            <option value="asus" {% if request.form.get('company') == 'asus' %}selected{% endif %}>Asus</option>
+                            <option value="dell" {% if request.form.get('company') == 'dell' %}selected{% endif %}>Dell</option>
+                            <option value="hp" {% if request.form.get('company') == 'hp' %}selected{% endif %}>HP</option>
+                            <option value="lenovo" {% if request.form.get('company') == 'lenovo' %}selected{% endif %}>Lenovo</option>
+                            <option value="msi" {% if request.form.get('company') == 'msi' %}selected{% endif %}>MSI</option>
+                            <option value="toshiba" {% if request.form.get('company') == 'toshiba' %}selected{% endif %}>Toshiba</option>
+                            <option value="other" {% if request.form.get('company') == 'other' %}selected{% endif %}>Other</option>
+                        </select>
                     </div>
                     <button type="button" class="btn-clear" id="clear-btn">Clear All</button>
                 </div>
@@ -362,12 +386,42 @@
                     </table>
                 </section>
             </div>
-        </div>
-    </main>
+        </form>
+        </section>
 
-    <footer class="site-footer">
-        <p>Laptop Price Predictor &bull; Machine Learning Regression Model &bull; Developed by Pathum Lakshan Bandara</p>
-    </footer>
+        <section class="result" aria-live="polite" aria-label="Price estimate">
+            {% if error %}
+            <p class="error">{{ error }}</p>
+            {% elif pred_value %}
+            <p class="result-label">Estimated Price</p>
+            <p class="price">${{pred_value}}</p>
+            <p class="result-copy">Estimated based on the selected laptop specifications.</p>
+            {% else %}
+            <p class="placeholder">Your estimated price will appear here</p>
+            {% endif %}
+        </section>
+        <p class="disclaimer">Price estimates are for reference and may differ from actual market prices.</p>
+        <footer class="site-footer">
+            <p>&copy; 2026 Pathum Lakshan Bandara</p>
+        </footer>
+        <script>
+            document.querySelector('form').addEventListener('submit', async function (event) {
+                event.preventDefault();
+                const button = document.getElementById('predict-button');
+                const result = document.querySelector('.result');
+                button.disabled = true;
+                button.querySelector('.btn-label').textContent = 'Predicting...';
+                button.querySelector('.loader').classList.add('is-visible');
+
+                try {
+                    const response = await fetch(this.action, {
+                        method: 'POST',
+                        body: new FormData(this),
+                        headers: { 'X-Requested-With': 'XMLHttpRequest' }
+                    });
+                    if (!response.ok) {
+                        throw new Error('Prediction request failed');
+                    }
 
     <script>
         (function () {

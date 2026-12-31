@@ -1,18 +1,24 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1400" height="850" viewBox="0 0 1400 850">
-<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3Z" fill="#111"/></marker></defs>
-<rect width="1400" height="850" fill="#fff"/>
-<g fill="none" stroke="#111" stroke-width="3" marker-end="url(#arrow)" stroke-linecap="round" stroke-linejoin="round">
-<path d="M245 375 C285 375 290 280 330 280"/><path d="M245 405 C285 405 290 595 330 595"/>
-<path d="M660 280 C720 280 720 410 785 410"/><path d="M660 595 C720 595 720 485 785 485"/>
-<path d="M1150 425 C1175 425 1175 420 1200 420"/>
-<path d="M660 320 C720 320 700 735 780 735"/>
-<path d="M1150 735 C1175 735 1175 735 1200 735"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Laptop Price Predictor system architecture</title><desc id="desc">User laptop specifications flow into Flask or Streamlit, which load the shared preprocessing and Random Forest pipeline. Flask also performs an exact feature match against the CSV dataset.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto-start-reverse"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker></defs>
+<rect width="1200" height="620" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)">
+<path d="M190 290 C220 290 220 170 255 170"/><path d="M190 320 C220 320 220 430 255 430"/>
+<path d="M475 170 C515 170 510 260 550 260"/><path d="M475 430 C515 430 510 340 550 340"/>
+<path d="M820 300 C855 300 855 300 890 300"/>
+<path d="M365 215 C365 280 420 505 485 505"/>
+<path d="M700 505 C755 505 770 405 820 405"/>
 </g>
-<g font-family="Arial, sans-serif" fill="#111" text-anchor="middle">
-<g fill="#fff" stroke="#111" stroke-width="3">
-<rect x="55" y="310" width="190" height="130" rx="18"/><rect x="330" y="170" width="330" height="225" rx="18"/><rect x="330" y="500" width="330" height="190" rx="18"/><rect x="785" y="280" width="365" height="280" rx="18"/><rect x="1200" y="335" width="155" height="165" rx="18"/><rect x="780" y="675" width="370" height="120" rx="18"/><rect x="1200" y="680" width="155" height="110" rx="18"/>
+<g fill="#fff" stroke="#111" stroke-width="2.5">
+<rect x="35" y="250" width="155" height="110" rx="15"/>
+<rect x="255" y="105" width="220" height="130" rx="15"/>
+<rect x="255" y="365" width="220" height="130" rx="15"/>
+<rect x="550" y="210" width="270" height="180" rx="15"/>
+<rect x="890" y="245" width="270" height="110" rx="15"/>
+<rect x="485" y="465" width="215" height="80" rx="15"/>
 </g>
-<g font-size="23" font-weight="bold"><text x="150" y="365">User</text><text x="495" y="215">Flask application</text><text x="495" y="545">Streamlit application</text><text x="967" y="325">Shared model artifact</text><text x="1277" y="385">Price</text><text x="965" y="720">Flask-only dataset match</text><text x="1277" y="725">CSV dataset</text></g>
-<g font-size="17"><text x="150" y="400">Laptop feature input</text><text x="495" y="270">Validation + feature mapping</text><text x="495" y="310">Allow-lists · range checks · CSRF</text><text x="495" y="360">Flask prediction</text><text x="495" y="600">Feature mapping</text><text x="495" y="645">Streamlit prediction</text><text x="967" y="375">predictor_normalized.pickle</text><text x="967" y="445">ColumnTransformer</text><text x="967" y="480">MinMaxScaler + OneHotEncoder</text><text x="967" y="520">RandomForestRegressor</text><text x="1277" y="425">EUR output</text><text x="1277" y="455">× 1.17</text><text x="1277" y="480">USD estimate</text><text x="965" y="755">Exact normalized feature match</text><text x="1277" y="755">1,303 records</text></g>
-<g font-size="14"><text x="55" y="825" text-anchor="start">Both applications load the fitted preprocessing and regression pipeline. Dataset comparison is implemented in Flask only.</text></g>
+<g fill="#111" font-family="Arial,Helvetica,sans-serif" text-anchor="middle">
+<g font-size="20" font-weight="700"><text x="112" y="292">User</text><text x="365" y="150">Flask application</text><text x="365" y="410">Streamlit application</text><text x="685" y="252">Shared model pipeline</text><text x="1025" y="288">Predicted price</text><text x="592" y="495">Flask-only CSV match</text></g>
+<g font-size="15"><text x="112" y="322">Laptop specifications</text><text x="365" y="183">Validation + feature mapping</text><text x="365" y="443">Feature mapping</text><text x="685" y="292">predictor_normalized.pickle</text><text x="685" y="322">MinMaxScaler + OneHotEncoder</text><text x="685" y="352">RandomForestRegressor</text><text x="1025" y="320">EUR → USD (× 1.17)</text><text x="592" y="527">Exact feature comparison</text></g>
+<g font-size="13" fill="#444"><text x="35" y="590" text-anchor="start">Both interfaces use the same fitted pipeline. Dataset matching is implemented in Flask only.</text></g>
 </g></svg>

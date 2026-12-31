@@ -1,4 +1,4 @@
-# Laptop Price Predictor – Machine Learning Web Application
+# Laptop Price Predictor – Machine Learning Model
 
 ![Python](https://img.shields.io/badge/Python-3776AB?style=for-the-badge&logo=python&logoColor=white)
 ![Flask](https://img.shields.io/badge/Flask-000000?style=for-the-badge&logo=flask&logoColor=white)
@@ -14,7 +14,9 @@ The current normalized model is a **RandomForestRegressor** trained on 1,303 lap
 
 ## Application Preview
 
-![Laptop Price Predictor interface](docs/images/ui-preview.jpg)
+<p align="center">
+  <img src="docs/images/ui-preview.jpg" alt="Laptop Price Predictor user interface" width="100%" />
+</p>
 
 ## Key Features
 
@@ -29,58 +31,21 @@ The current normalized model is a **RandomForestRegressor** trained on 1,303 lap
 
 ## System Overview
 
-The project has two connected workflows: **model training** and **prediction**. The training notebook prepares the dataset, builds and evaluates the preprocessing/model pipeline, and saves a model artifact. The Flask and Streamlit interfaces convert user selections into the feature format expected by that saved model. The diagrams below are rendered directly from Mermaid code in GitHub, rather than embedded as static diagram images.
+The project has two connected workflows: **model training** and **prediction**. The training notebook prepares the dataset, builds and evaluates the preprocessing/model pipeline, and saves a model artifact. The Flask and Streamlit interfaces convert user selections into the feature format expected by that saved model. The diagrams below use the repository's SVG assets and expand to the available README content width for clearer viewing.
 
 ### Model Workflow
 
-```mermaid
-flowchart LR
-    A("Laptop CSV<br/>1,303 records") --> B("Inspect and prepare data")
-    B --> C("Select 9 prediction features")
-    C --> D("75% training / 25% test split")
-    D --> E("Preprocessing branches")
-    E --> F("ColumnTransformer")
-    F --> G("RandomForestRegressor<br/>500 estimators")
-    G --> H("Test-set evaluation<br/>+ 5-fold cross-validation")
-    H --> I("Save fitted pipeline<br/>predictor_normalized.pickle")
-
-    classDef clean fill:#fff,stroke:#111,color:#111,stroke-width:1.5px;
-    class A,B,C,D,E,F,G,H,I clean;
-```
+![Model training workflow](docs/images/ml-workflow.svg)
 
 ### System Architecture
 
-```mermaid
-flowchart LR
-    U("User<br/>Laptop specifications") --> F("Flask application")
-    U --> S("Streamlit application")
-    F --> M("Shared fitted model pipeline")
-    S --> M
-    M --> P("Predicted price<br/>EUR to USD × 1.17")
-    F --> X("Flask-only dataset matching")
-    X --> CSV("Source laptop CSV")
-
-    classDef clean fill:#fff,stroke:#111,color:#111,stroke-width:1.5px;
-    class U,F,S,M,P,X,CSV clean;
-```
+![System architecture](docs/images/system-architecture.svg)
 
 Flask and Streamlit independently map user inputs and load the same fitted normalized pipeline. Flask additionally performs an exact normalized-feature comparison against the source CSV; this comparison is not part of the Streamlit implementation.
 
 ### Feature Preprocessing
 
-```mermaid
-flowchart LR
-    I("9 input features") --> N("Numeric features")
-    I --> C("Categorical features")
-    N --> NS("MinMaxScaler<br/>Ram_GB, Weight_KG")
-    C --> CE("OneHotEncoder<br/>Company, TypeName, OpSys,<br/>CPU, GPU, Touchscreen, IPS")
-    NS --> CT("ColumnTransformer")
-    CE --> CT
-    CT --> RF("RandomForestRegressor")
-
-    classDef clean fill:#fff,stroke:#111,color:#111,stroke-width:1.5px;
-    class I,N,C,NS,CE,CT,RF clean;
-```
+![Feature preprocessing workflow](docs/images/feature-preprocessing.svg)
 
 
 ## Dataset and Input Features
@@ -112,7 +77,6 @@ The normalized training notebook builds a Scikit-learn **Pipeline** with a **Col
 The current normalized model configuration uses **500 trees** (`n_estimators=500`), `criterion="absolute_error"`, `min_samples_leaf=2`, `max_features=0.8`, `random_state=42`, and `n_jobs=-1`. The full preprocessing-and-model pipeline is serialized to `model/Website/Model/predictor_normalized.pickle`, which is loaded by both interfaces.
 
 ### Model Evaluation
-
 
 The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split (`test_size=0.25`, `random_state=42`):
 
@@ -228,7 +192,7 @@ Streamlit prints the local application URL in the terminal when it starts. The S
 
 ## Train or Inspect the Model
 
-### Original model exploration
+#### Original model exploration
 
 The original notebook is `model/model building.ipynb`. It explores the dataset, prepares features, compares regression estimators, and saves the earlier `predictor.pickle` artifact.
 
@@ -238,7 +202,7 @@ python -m pip install jupyter pandas matplotlib seaborn scikit-learn
 jupyter notebook "model building.ipynb"
 ```
 
-### Normalized model used by the applications
+#### Normalized model used by the applications
 
 The notebook `model/normalized_model_training.ipynb` builds the preprocessing-plus-model pipeline described above and saves the current normalized model to `model/Website/Model/predictor_normalized.pickle`.
 

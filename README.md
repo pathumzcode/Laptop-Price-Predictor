@@ -29,21 +29,21 @@ The current normalized model is a **RandomForestRegressor** trained on 1,303 lap
 
 ## System Overview
 
-The project has two connected workflows: **model training** and **prediction**. The training notebook prepares the dataset, builds and evaluates the preprocessing/model pipeline, and saves a model artifact. The Flask and Streamlit interfaces convert user selections into the feature format expected by that saved model.
+The project has two connected workflows: **model training** and **prediction**. The training notebook prepares the dataset, builds and evaluates the preprocessing/model pipeline, and saves a model artifact. The Flask and Streamlit interfaces convert user selections into the feature format expected by that saved model. The diagrams use a compact layout with curved, directional connectors and clearly defined arrowheads to keep each flow readable.
 
 ### Model Workflow
 
-![Laptop price prediction model workflow](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/32a1a8d4dc4d9c7f74916075e1d468287434f9aa/docs/images/ml-workflow.svg)
+![Laptop price prediction model workflow](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/2a9474db700c17f4c5cb2caefe4b719c03298a30/docs/images/ml-workflow.svg)
 
 ### System Architecture
 
-![Laptop Price Predictor system architecture](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/cfa80ac24b59ed55cef253eef03293a65d52713d/docs/images/system-architecture.svg)
+![Laptop Price Predictor system architecture](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/fb2908f90f6beed9202241bfe6f468db80a9eace/docs/images/system-architecture.svg)
 
 Flask and Streamlit independently map user inputs and load the same fitted normalized pipeline. Flask additionally performs an exact normalized-feature comparison against the source CSV; this comparison is not part of the Streamlit implementation.
 
 ### Feature Preprocessing
 
-![Numerical and categorical feature preprocessing](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/332a59a232b3958e6e89634a61d9701463754bbe/docs/images/feature-preprocessing.svg)
+![Numerical and categorical feature preprocessing](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/d429c9d462c09a8adc3d4c658feabdcfde268c3c/docs/images/feature-preprocessing.svg)
 
 
 ## Dataset and Input Features

@@ -1,18 +1,22 @@
-<svg xmlns="http://www.w3.org/2000/svg" width="1500" height="760" viewBox="0 0 1500 760">
-<defs><marker id="arrow" markerWidth="10" markerHeight="10" refX="8" refY="3" orient="auto"><path d="M0 0L0 6L9 3Z" fill="#111"/></marker></defs><rect width="1500" height="760" fill="#fff"/>
-<g fill="none" stroke="#111" stroke-width="3" marker-end="url(#arrow)" stroke-linecap="round" stroke-linejoin="round">
-<path d="M225 300 C245 300 255 300 275 300"/><path d="M465 300 C485 300 495 300 515 300"/><path d="M695 300 C715 300 725 300 745 300"/>
-<path d="M940 275 C980 275 970 190 1010 190"/><path d="M940 325 C980 325 970 465 1010 465"/>
-<path d="M1220 255 C1220 330 1165 545 1080 610"/><path d="M1220 540 C1220 570 1150 600 1080 650"/>
-<path d="M850 660 C830 660 820 660 800 660"/><path d="M570 660 C550 660 540 660 520 660"/><path d="M290 660 C270 660 265 660 245 660"/>
+<svg xmlns="http://www.w3.org/2000/svg" width="1200" height="620" viewBox="0 0 1200 620" role="img" aria-labelledby="title desc">
+<title id="title">Laptop price model training workflow</title><desc id="desc">The 1,303-row CSV is inspected and prepared, nine form-aligned features are selected, the data is split, numeric and categorical branches are preprocessed, and a Random Forest is evaluated and saved.</desc>
+<defs><marker id="arrow" viewBox="0 0 10 10" refX="9" refY="5" markerWidth="8" markerHeight="8" orient="auto"><path d="M0 0L10 5L0 10Z" fill="#111"/></marker></defs>
+<rect width="1200" height="620" fill="#fff"/>
+<g fill="none" stroke="#111" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round" marker-end="url(#arrow)">
+<path d="M180 280 C205 280 205 280 230 280"/><path d="M405 280 C430 280 430 280 455 280"/><path d="M630 280 C655 280 655 280 680 280"/>
+<path d="M790 235 C820 235 815 150 850 150"/><path d="M790 325 C820 325 815 420 850 420"/>
+<path d="M1015 150 C1060 150 1050 250 1080 265"/><path d="M1015 420 C1060 420 1050 320 1080 305"/>
+<path d="M1080 320 C1080 500 900 520 820 520"/>
+<path d="M650 520 C620 520 610 520 580 520"/><path d="M410 520 C380 520 370 520 340 520"/>
 </g>
-<g font-family="Arial, sans-serif" fill="#111" text-anchor="middle">
-<g fill="#fff" stroke="#111" stroke-width="3">
-<rect x="45" y="245" width="180" height="110" rx="18"/><rect x="275" y="245" width="190" height="110" rx="18"/><rect x="515" y="245" width="180" height="110" rx="18"/><rect x="745" y="245" width="195" height="110" rx="18"/>
-<rect x="1010" y="130" width="420" height="125" rx="18"/><rect x="1010" y="390" width="420" height="150" rx="18"/>
-<rect x="850" y="610" width="230" height="100" rx="18"/><rect x="570" y="610" width="230" height="100" rx="18"/><rect x="290" y="610" width="230" height="100" rx="18"/><rect x="45" y="610" width="200" height="100" rx="18"/>
+<g fill="#fff" stroke="#111" stroke-width="2.5">
+<rect x="25" y="230" width="155" height="100" rx="15"/><rect x="230" y="230" width="175" height="100" rx="15"/><rect x="455" y="230" width="175" height="100" rx="15"/><rect x="680" y="230" width="110" height="100" rx="15"/>
+<rect x="850" y="100" width="165" height="100" rx="15"/><rect x="850" y="370" width="165" height="100" rx="15"/>
+<rect x="1080" y="245" width="100" height="110" rx="15"/>
+<rect x="650" y="475" width="170" height="90" rx="15"/><rect x="410" y="475" width="170" height="90" rx="15"/><rect x="170" y="475" width="170" height="90" rx="15"/>
 </g>
-<g font-size="19" font-weight="bold"><text x="135" y="290">Laptop CSV</text><text x="370" y="290">Inspect + prepare</text><text x="605" y="290">Feature selection</text><text x="842" y="290">Train-test split</text><text x="1220" y="175">Numeric branch</text><text x="1220" y="435">Categorical branch</text><text x="965" y="650">ColumnTransformer</text><text x="685" y="650">RandomForestRegressor</text><text x="405" y="650">Evaluation</text><text x="145" y="650">Save pipeline</text></g>
-<g font-size="16"><text x="1220" y="215">Ram_GB · Weight_KG · MinMaxScaler</text><text x="1220" y="475">Company · TypeName · OpSys · CPU · GPU</text><text x="1220" y="505">Touchscreen · IPS · OneHotEncoder</text><text x="965" y="680">Combined features</text><text x="685" y="680">500 estimators</text><text x="405" y="680">Test metrics + 5-fold CV</text><text x="145" y="680">Pickle artifact</text></g>
-<g font-size="14"><text x="55" y="740" text-anchor="start">Artifact: model/Website/Model/predictor_normalized.pickle · Notebook: model/normalized_model_training.ipynb</text></g>
+<g fill="#111" font-family="Arial,Helvetica,sans-serif" text-anchor="middle">
+<g font-size="17" font-weight="700"><text x="102" y="270">Laptop CSV</text><text x="317" y="270">Inspect +</text><text x="317" y="293">prepare</text><text x="542" y="270">Select 9</text><text x="542" y="293">features</text><text x="735" y="270">75 / 25</text><text x="932" y="140">Numeric branch</text><text x="932" y="410">Categorical branch</text><text x="1130" y="290">Combine</text><text x="735" y="510">Random Forest</text><text x="495" y="510">Evaluate</text><text x="255" y="510">Save pipeline</text></g>
+<g font-size="13"><text x="102" y="300">1,303 rows</text><text x="932" y="170">MinMaxScaler</text><text x="932" y="440">OneHotEncoder</text><text x="735" y="538">500 estimators</text><text x="495" y="538">Test + 5-fold CV</text><text x="255" y="538">Pickle artifact</text></g>
+<g font-size="13" fill="#444"><text x="25" y="595" text-anchor="start">Notebook: model/normalized_model_training.ipynb · Output: predictor_normalized.pickle</text></g>
 </g></svg>

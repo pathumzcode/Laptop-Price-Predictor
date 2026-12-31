@@ -35,17 +35,23 @@ The project has two connected workflows: **model training** and **prediction**. 
 
 ### Model Workflow
 
-![Model training workflow](docs/images/ml-workflow.svg)
+<p align="center">
+  <img src="docs/images/ml-workflow.svg" alt="Model training workflow" width="100%" />
+</p>
 
 ### System Architecture
 
-![System architecture](docs/images/system-architecture.svg)
+<p align="center">
+  <img src="docs/images/system-architecture.svg" alt="Laptop Price Predictor system architecture" width="100%" />
+</p>
 
 Flask and Streamlit independently map user inputs and load the same fitted normalized pipeline. Flask additionally performs an exact normalized-feature comparison against the source CSV; this comparison is not part of the Streamlit implementation.
 
 ### Feature Preprocessing
 
-![Feature preprocessing workflow](docs/images/feature-preprocessing.svg)
+<p align="center">
+  <img src="docs/images/feature-preprocessing.svg" alt="Machine learning feature preprocessing workflow" width="100%" />
+</p>
 
 
 ## Dataset and Input Features

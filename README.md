@@ -33,17 +33,17 @@ The project has two connected workflows: **model training** and **prediction**. 
 
 ### Model Workflow
 
-![Laptop price prediction model workflow](docs/images/ml-workflow.svg)
+![Laptop price prediction model workflow](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/32a1a8d4dc4d9c7f74916075e1d468287434f9aa/docs/images/ml-workflow.svg)
 
 ### System Architecture
 
-![Laptop Price Predictor system architecture](docs/images/system-architecture.svg)
+![Laptop Price Predictor system architecture](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/cfa80ac24b59ed55cef253eef03293a65d52713d/docs/images/system-architecture.svg)
 
 Flask and Streamlit independently map user inputs and load the same fitted normalized pipeline. Flask additionally performs an exact normalized-feature comparison against the source CSV; this comparison is not part of the Streamlit implementation.
 
 ### Feature Preprocessing
 
-![Numerical and categorical feature preprocessing](docs/images/feature-preprocessing.svg)
+![Numerical and categorical feature preprocessing](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/332a59a232b3958e6e89634a61d9701463754bbe/docs/images/feature-preprocessing.svg)
 
 
 ## Dataset and Input Features
@@ -76,7 +76,7 @@ The current normalized model configuration uses **500 trees** (`n_estimators=500
 
 ### Model Evaluation
 
-![Normalized model evaluation metrics: test-set R², MAE and RMSE, plus five-fold cross-validation MAE](docs/images/model-performance.svg)
+![Normalized model evaluation metrics: test-set R², MAE and RMSE, plus five-fold cross-validation MAE](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/9044a8caba9fec65d67db46405318b7f7939e171/docs/images/model-performance.svg)
 
 The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split (`test_size=0.25`, `random_state=42`):
 

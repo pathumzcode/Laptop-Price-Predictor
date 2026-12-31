@@ -33,33 +33,18 @@ The project has two connected workflows: **model training** and **prediction**. 
 
 ### Model Workflow
 
-![Laptop price prediction model workflow](docs/images/model-workflow.svg)
+![Laptop price prediction model workflow](docs/images/ml-workflow.svg)
 
 ### System Architecture
 
-The following diagram separates training from inference and shows how the saved model is shared by both user interfaces.
+![Laptop Price Predictor system architecture](docs/images/system-architecture.svg)
 
-```mermaid
-flowchart LR
-    subgraph TRAIN["Model training"]
-        A["Laptop price CSV<br/>1,303 records"] --> B["Feature preparation<br/>parse RAM and weight<br/>map CPU, GPU, OS and display"]
-        B --> C["ColumnTransformer<br/>MinMaxScaler + OneHotEncoder"]
-        C --> D["RandomForestRegressor<br/>500 estimators"]
-        D --> E[("predictor_normalized.pickle")]
-    end
+Flask and Streamlit independently map user inputs and load the same fitted normalized pipeline. Flask additionally performs an exact normalized-feature comparison against the source CSV; this comparison is not part of the Streamlit implementation.
 
-    subgraph APP["Prediction / inference"]
-        F["Flask form"] --> H["Input mapping<br/>and validation"]
-        G["Streamlit form"] --> H
-        H --> I["Load saved pipeline"]
-        E -.-> I
-        I --> J["Model prediction<br/>EUR"]
-        J --> K["Convert to USD<br/>default factor: 1.17"]
-    end
+### Feature Preprocessing
 
-    A -.-> L["Flask-only dataset comparison<br/>exact matching features"]
-    J -.-> L
-```
+![Numerical and categorical feature preprocessing](docs/images/feature-preprocessing.svg)
+
 
 ## Dataset and Input Features
 
@@ -90,6 +75,8 @@ The normalized training notebook builds a Scikit-learn **Pipeline** with a **Col
 The current normalized model configuration uses **500 trees** (`n_estimators=500`), `criterion="absolute_error"`, `min_samples_leaf=2`, `max_features=0.8`, `random_state=42`, and `n_jobs=-1`. The full preprocessing-and-model pipeline is serialized to `model/Website/Model/predictor_normalized.pickle`, which is loaded by both interfaces.
 
 ### Model Evaluation
+
+![Normalized model evaluation metrics](docs/images/model-performance.svg)
 
 The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split:
 
@@ -131,7 +118,11 @@ Laptop-Price-Predictor/
 ├── docs/
 │   └── images/
 │       ├── laptop-price-predictor-poster.jpg
-│       ├── model-workflow.svg
+│       ├── model-workflow.svg (legacy overview)
+│       ├── ml-workflow.svg
+│       ├── system-architecture.svg
+│       ├── feature-preprocessing.svg
+│       ├── model-performance.svg
 │       ├── predictor-preview.svg
 │       └── ui-preview.jpg
 ├── model/

@@ -69,7 +69,7 @@ The form exposes RAM values of 2, 4, 6, 8, 12, 16, 24, 32, and 64 GB. Weight is 
 The normalized training notebook builds a Scikit-learn **Pipeline** with a **ColumnTransformer**:
 
 1. Numeric features (`Ram_GB` and `Weight_KG`) are scaled using **MinMaxScaler**.
-2. Categorical features are transformed with **OneHotEncoder**, configured with `handle_unknown="ignore"`.
+2. Categorical features are transformed with **OneHotEncoder**, configured with `handle_unknown="ignore"` and `sparse_output=False`.
 3. The transformed features are passed to a **RandomForestRegressor**.
 
 The current normalized model configuration uses **500 trees** (`n_estimators=500`), `criterion="absolute_error"`, `min_samples_leaf=2`, `max_features=0.8`, `random_state=42`, and `n_jobs=-1`. The full preprocessing-and-model pipeline is serialized to `model/Website/Model/predictor_normalized.pickle`, which is loaded by both interfaces.
@@ -78,7 +78,7 @@ The current normalized model configuration uses **500 trees** (`n_estimators=500
 
 ![Normalized model evaluation metrics](docs/images/model-performance.svg)
 
-The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split:
+The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split (`test_size=0.25`, `random_state=42`):
 
 | Metric | Recorded result | Meaning |
 | --- | ---: | --- |

@@ -29,21 +29,58 @@ The current normalized model is a **RandomForestRegressor** trained on 1,303 lap
 
 ## System Overview
 
-The project has two connected workflows: **model training** and **prediction**. The training notebook prepares the dataset, builds and evaluates the preprocessing/model pipeline, and saves a model artifact. The Flask and Streamlit interfaces convert user selections into the feature format expected by that saved model. The diagrams use a compact layout with curved, directional connectors and clearly defined arrowheads to keep each flow readable.
+The project has two connected workflows: **model training** and **prediction**. The training notebook prepares the dataset, builds and evaluates the preprocessing/model pipeline, and saves a model artifact. The Flask and Streamlit interfaces convert user selections into the feature format expected by that saved model. The diagrams below are rendered directly from Mermaid code in GitHub, rather than embedded as static diagram images.
 
 ### Model Workflow
 
-![Laptop price prediction model workflow](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/2a9474db700c17f4c5cb2caefe4b719c03298a30/docs/images/ml-workflow.svg)
+```mermaid
+flowchart LR
+    A("Laptop CSV<br/>1,303 records") --> B("Inspect and prepare data")
+    B --> C("Select 9 prediction features")
+    C --> D("75% training / 25% test split")
+    D --> E("Preprocessing branches")
+    E --> F("ColumnTransformer")
+    F --> G("RandomForestRegressor<br/>500 estimators")
+    G --> H("Test-set evaluation<br/>+ 5-fold cross-validation")
+    H --> I("Save fitted pipeline<br/>predictor_normalized.pickle")
+
+    classDef clean fill:#fff,stroke:#111,color:#111,stroke-width:1.5px;
+    class A,B,C,D,E,F,G,H,I clean;
+```
 
 ### System Architecture
 
-![Laptop Price Predictor system architecture](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/fb2908f90f6beed9202241bfe6f468db80a9eace/docs/images/system-architecture.svg)
+```mermaid
+flowchart LR
+    U("User<br/>Laptop specifications") --> F("Flask application")
+    U --> S("Streamlit application")
+    F --> M("Shared fitted model pipeline")
+    S --> M
+    M --> P("Predicted price<br/>EUR to USD × 1.17")
+    F --> X("Flask-only dataset matching")
+    X --> CSV("Source laptop CSV")
+
+    classDef clean fill:#fff,stroke:#111,color:#111,stroke-width:1.5px;
+    class U,F,S,M,P,X,CSV clean;
+```
 
 Flask and Streamlit independently map user inputs and load the same fitted normalized pipeline. Flask additionally performs an exact normalized-feature comparison against the source CSV; this comparison is not part of the Streamlit implementation.
 
 ### Feature Preprocessing
 
-![Numerical and categorical feature preprocessing](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/d429c9d462c09a8adc3d4c658feabdcfde268c3c/docs/images/feature-preprocessing.svg)
+```mermaid
+flowchart LR
+    I("9 input features") --> N("Numeric features")
+    I --> C("Categorical features")
+    N --> NS("MinMaxScaler<br/>Ram_GB, Weight_KG")
+    C --> CE("OneHotEncoder<br/>Company, TypeName, OpSys,<br/>CPU, GPU, Touchscreen, IPS")
+    NS --> CT("ColumnTransformer")
+    CE --> CT
+    CT --> RF("RandomForestRegressor")
+
+    classDef clean fill:#fff,stroke:#111,color:#111,stroke-width:1.5px;
+    class I,N,C,NS,CE,CT,RF clean;
+```
 
 
 ## Dataset and Input Features
@@ -76,7 +113,6 @@ The current normalized model configuration uses **500 trees** (`n_estimators=500
 
 ### Model Evaluation
 
-![Normalized model evaluation metrics: test-set R², MAE and RMSE, plus five-fold cross-validation MAE](https://raw.githubusercontent.com/pathumzcode/Laptop-Price-Predictor/9044a8caba9fec65d67db46405318b7f7939e171/docs/images/model-performance.svg)
 
 The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split (`test_size=0.25`, `random_state=42`):
 

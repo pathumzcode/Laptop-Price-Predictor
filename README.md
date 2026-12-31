@@ -76,7 +76,7 @@ The current normalized model configuration uses **500 trees** (`n_estimators=500
 
 ### Model Evaluation
 
-![Normalized model evaluation metrics](docs/images/model-performance.svg)
+![Normalized model evaluation metrics: test-set R², MAE and RMSE, plus five-fold cross-validation MAE](docs/images/model-performance.svg)
 
 The committed output in `normalized_model_training.ipynb` reports the following results on a 75% training / 25% test split (`test_size=0.25`, `random_state=42`):
 

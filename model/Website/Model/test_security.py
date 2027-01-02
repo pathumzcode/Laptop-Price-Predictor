@@ -39,6 +39,18 @@ class SecurityTests(unittest.TestCase):
         self.client.post('/', data=data)
         prediction.assert_called_once()
 
+    @patch.object(predictor, 'prediction', side_effect=RuntimeError('private model path /secret/model.bin'))
+    def test_prediction_error_does_not_leak_exception(self, prediction):
+        token = self.token()
+        data = dict(csrf_token=token, ram='8', weight='1.85',
+                    company='dell', typename='notebook', opsys='windows',
+                    cpuname='intelcorei5', gpuname='intel')
+        response = self.client.post('/', data=data, headers={'Accept': 'application/json'})
+        self.assertEqual(response.status_code, 200)
+        payload = response.get_json()
+        self.assertIn('Unable to calculate', payload['error'])
+        self.assertNotIn('private model path', str(payload['backend_logs']))
+
     def test_rate_limit(self):
         token = self.token()
         for _ in range(30):

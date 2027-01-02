@@ -1,10 +1,21 @@
 import hashlib
 import os
 import pickle
+import logging
 from pathlib import Path
 
 import pandas as pd
 import streamlit as st
+
+logger = logging.getLogger(__name__)
+APP_ENV = os.environ.get('APP_ENV', 'development').strip().lower()
+IS_PRODUCTION = APP_ENV == 'production'
+MODEL_SHA256 = os.environ.get('MODEL_SHA256', '').strip().lower()
+
+if IS_PRODUCTION and not MODEL_SHA256:
+    raise RuntimeError('MODEL_SHA256 must be configured when APP_ENV=production.')
+if MODEL_SHA256 and (len(MODEL_SHA256) != 64 or any(c not in '0123456789abcdef' for c in MODEL_SHA256)):
+    raise RuntimeError('MODEL_SHA256 must be a 64-character SHA-256 hex digest.')
 
 st.set_page_config(
     page_title="Laptop Price Predictor",
@@ -58,10 +69,10 @@ STYLESHEET_PATH = Path(__file__).with_name("static") / "style.css"
 
 @st.cache_resource
 def load_model():
-    expected_hash = os.environ.get("MODEL_SHA256")
+    expected_hash = MODEL_SHA256
     if expected_hash:
         actual_hash = hashlib.sha256(MODEL_PATH.read_bytes()).hexdigest()
-        if actual_hash.lower() != expected_hash.lower():
+        if actual_hash.lower() != expected_hash:
             raise RuntimeError("The model integrity check failed.")
 
     with MODEL_PATH.open("rb") as model_file:
@@ -256,10 +267,10 @@ if predict:
         model = load_model()
         predicted_eur = float(model.predict(pd.DataFrame([form_values]))[0])
         st.session_state["predicted_usd"] = round(predicted_eur * EUR_TO_USD, 2)
-    except Exception as exc:
+    except Exception:
+        logger.exception("Laptop price prediction failed")
         st.session_state.pop("predicted_usd", None)
-        st.error("Unable to calculate the estimate right now.")
-        st.exception(exc)
+        st.error("Unable to calculate the estimate right now. Please try again later.")
 
 if "predicted_usd" in st.session_state:
     st.markdown(

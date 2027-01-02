@@ -13,13 +13,29 @@ from pathlib import Path
 import pandas as pd
 
 app = Flask(__name__)
+APP_ENV = os.environ.get('APP_ENV', 'development').strip().lower()
+IS_PRODUCTION = APP_ENV == 'production'
+SECRET_KEY = os.environ.get('SECRET_KEY')
+MODEL_SHA256 = os.environ.get('MODEL_SHA256', '').strip().lower()
+
+if IS_PRODUCTION and not SECRET_KEY:
+    raise RuntimeError('SECRET_KEY must be configured when APP_ENV=production.')
+if IS_PRODUCTION and not MODEL_SHA256:
+    raise RuntimeError('MODEL_SHA256 must be configured when APP_ENV=production.')
+if MODEL_SHA256 and not re.fullmatch(r'[0-9a-f]{64}', MODEL_SHA256):
+    raise RuntimeError('MODEL_SHA256 must be a 64-character SHA-256 hex digest.')
+
 app.config.update(
-    SECRET_KEY=os.environ.get('SECRET_KEY') or secrets.token_hex(32),
+    SECRET_KEY=SECRET_KEY or secrets.token_hex(32),
     SESSION_COOKIE_HTTPONLY=True,
     SESSION_COOKIE_SAMESITE='Lax',
-    SESSION_COOKIE_SECURE=os.environ.get('COOKIE_SECURE', 'false').lower() == 'true',
+    SESSION_COOKIE_SECURE=os.environ.get(
+        'COOKIE_SECURE', 'true' if IS_PRODUCTION else 'false'
+    ).lower() == 'true',
     MAX_CONTENT_LENGTH=16 * 1024,
 )
+if not SECRET_KEY:
+    app.logger.warning('SECRET_KEY is not configured; sessions will not survive restarts.')
 EUR_TO_USD = float(os.environ.get('EUR_TO_USD', '1.17'))
 _rate_lock = Lock()
 _rate_windows = {}
@@ -78,8 +94,8 @@ def security_headers(response):
 def load_model():
     # Pickle can execute code: deploy only trusted, read-only model artifacts.
     data = Path(__file__).with_name('predictor_normalized.pickle').read_bytes()
-    expected_hash = os.environ.get('MODEL_SHA256')
-    if expected_hash and not hmac.compare_digest(hashlib.sha256(data).hexdigest(), expected_hash.lower()):
+    expected_hash = MODEL_SHA256
+    if expected_hash and not hmac.compare_digest(hashlib.sha256(data).hexdigest(), expected_hash):
         raise RuntimeError('The model integrity check failed.')
     return pickle.loads(data)
 
@@ -246,7 +262,7 @@ def index():
             except (OSError, RuntimeError, TypeError, ValueError) as exc:
                 app.logger.exception('Laptop price prediction failed')
                 error = 'Unable to calculate the estimate right now.'
-                backend_logs.append(f'[ERROR] Prediction failed: {str(exc)}')
+                backend_logs.append('[ERROR] Prediction failed. Check server logs for details.')
 
             if error is None:
                 try:
@@ -259,7 +275,7 @@ def index():
                 except (OSError, UnicodeError, ValueError, KeyError, pd.errors.ParserError) as exc:
                     app.logger.exception('Laptop price dataset lookup failed')
                     comparison_error = 'The dataset price comparison is currently unavailable.'
-                    backend_logs.append(f'[WARNING] Dataset lookup unavailable: {str(exc)}')
+                    backend_logs.append('[WARNING] Dataset lookup unavailable. Check server logs for details.')
 
             if error is None and actual_price is not None:
                 chart_max = max(actual_price, pred_value, 1)
